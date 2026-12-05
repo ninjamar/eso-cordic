@@ -23,8 +23,8 @@ fn cordic(angle: f32, n: u32) -> (f32, f32) {
     for row in &table {
         let d = if z > 0.0 { 1.0 } else { - 1.0};
         let x_old = x;
-        x = x - d * row.1 * y;
-        y = y + d * row.1 * x_old;
+        x = x - d * row.1 * y; // row.1 = 2^-i so row.1 * y = y >> i
+        y = y + d * row.1 * x_old; // x >> i
         z = z - d * row.2;
     }
     // scale * x = cos(angle)
