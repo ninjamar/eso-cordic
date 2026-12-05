@@ -26,7 +26,7 @@ In this project, the Q format Q4.4 is used.
 
 
 
-module cpu #(
+module cordic_alu #(
     parameter CORDIC_N = 'd6,
     parameter M = 2,
     parameter F = 10,
@@ -34,8 +34,19 @@ module cpu #(
 
 )(
     input logic clk,
-    input logic signed [WIDTH-1:0] angle,
-    input logic rst
+    input logic rst, // rst also restarts computation
+
+    input logic signed [WIDTH-1:0] x_in,
+    input logic signed [WIDTH-1:0] y_in,
+    input logic signed [WIDTH-1:0] z_in,
+    // coordinate system
+    input logic m, // m = 1: circular, m = 0: linear
+    input logic mode, // 0 = rotation, 1 = vectoring
+    output logic signed [WIDTH-1:0] x_out,
+    output logic signed [WIDTH-1:0] y_out,
+    output logic signed [WIDTH-1:0] z_out,
+
+    output busy::status_t status
 );
     localparam SCALE = WIDTH'(int'(1 / 1.646760 * (2**F)));
 
@@ -49,6 +60,9 @@ module cpu #(
     } cordic_regs_t;
     
     cordic_regs_t cordic_regs;
+    assign x_out = cordic_regs.x;
+    assign y_out = cordic_regs.y;
+    assign z_out = cordic_regs.z;
 
     // LUT: i, 2^(-i), atan(2^(-i))
     // Generated using lut.py with N=6, Q2.10
@@ -65,21 +79,42 @@ module cpu #(
         endcase
     end
     
-    logic stall = 0;
-
-
     logic d;
-    assign d = ~cordic_regs.z[WIDTH-1]; // d = 1 when z > 0. 
+    assign d = mode ? cordic_regs.y[WIDTH-1] : ~cordic_regs.z[WIDTH-1]; // d = 1 when z > 0. 
+    
+    logic signed [WIDTH-1:0] x_sh;
+    assign x_sh = cordic_regs.x >>> cordic_regs.i;
+    logic signed [WIDTH-1:0] y_sh;
+    assign y_sh = cordic_regs.y >>> cordic_regs.i;
+    logic signed [WIDTH-1:0] step;
+    assign step = m ? $signed(atan_value) : $signed(WIDTH'(1 << F) >> cordic_regs.i);
+
     always_ff @(posedge clk) begin
         if (rst) begin
-            cordic_regs <= '{
-                x: SCALE,
-                y: '0,
-                z: angle, // todo: take in angle
-                i: 0
-            };
-            stall <= 0;
-        end else if (!stall) begin
+            // TODO: Should rst drive both reset and start?
+            case (m)
+                1: begin // circular
+                // TODO: are these options correct here
+                // m = 0: linear, m = 1: vectoring
+                    cordic_regs <= '{
+                        x: mode ? x_in : SCALE,
+                        y: mode ? y_in : '0,
+                        z: mode ? 0 : z_in,
+                        i: 0
+                    };
+                end
+                0: begin // linear
+                // TODO: Do I need gain compensation
+                   cordic_regs <= '{
+                        x: x_in,
+                        y: y_in,
+                        z: z_in,
+                        i: 0
+                    }; 
+                end
+            endcase
+            status <= busy::BUSY;
+        end else if (status == busy::BUSY) begin
             /*
             Sign bit multiplcation truth table
             d, x, output
@@ -89,16 +124,16 @@ module cpu #(
                 0 0 0
             use xor gate
             */
-            cordic_regs.x <= d ? cordic_regs.x - (cordic_regs.y >>> cordic_regs.i) : cordic_regs.x + (cordic_regs.y >>> cordic_regs.i);
+            cordic_regs.x <= m ? (d ? cordic_regs.x - y_sh : cordic_regs.x + y_sh) : cordic_regs.x;
             // x = x - d * (y >> i)
             // y = y + d * (x >> i)
-            cordic_regs.y <= ~d ? cordic_regs.y - (cordic_regs.x >>> cordic_regs.i) : cordic_regs.y + (cordic_regs.x >>> cordic_regs.i);
+            cordic_regs.y <= ~d ? cordic_regs.y - x_sh : cordic_regs.y + x_sh;
             // z = z - d * lut[i];
-            cordic_regs.z <= d ? cordic_regs.z - $signed(atan_value) : cordic_regs.z + $signed(atan_value);
+            cordic_regs.z <= d ? cordic_regs.z - step : cordic_regs.z + step;
 
             cordic_regs.i <= cordic_regs.i + 1;
             if (cordic_regs.i + 1 == CORDIC_N) begin
-                stall <= 1;
+                status <= busy::IDLE;
             end
         end
     end
