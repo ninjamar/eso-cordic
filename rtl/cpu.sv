@@ -92,7 +92,7 @@ module cpu #(
 
     /*
     Instruction format. Registers: 00=x 01=y 10=z 11=q
-        CORDIC 000 | m[12] w[11] dir[10:9] i0[8:6] last[5:3]
+        CORDIC 000 | m[12] w[11] dir[10:9] i0[8:6] last[5:3] scale[2]
                      dir: 0x = natural, 10 = force d=0 (sub), 11 = force d=1 (add)
         IMM    001 | dst[12:11], next word is the constant
         MOV    010 | dst[12:11] src[10:9]
@@ -176,6 +176,10 @@ module cpu #(
                     'b000: begin
                         // CORDIC
                         regs_next.i = instr[8:6]; // i0
+                        if (instr[2]) begin // scale
+                            regs_next.ext.x = SCALE;
+                            regs_next.ext.y = 0;
+                        end
                         ctrl_next.state = EXECUTE;
                      end
                     'b001: begin
