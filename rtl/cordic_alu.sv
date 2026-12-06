@@ -28,7 +28,7 @@ In this project, the Q format Q4.4 is used.
 
 module cordic_alu #(
     parameter CORDIC_N = 'd6,
-    parameter M = 2,
+    parameter M = 3,
     parameter F = 10,
     localparam WIDTH = M + F
 
@@ -98,7 +98,7 @@ module cordic_alu #(
                 // m = 0: linear, m = 1: vectoring
                     cordic_regs <= '{
                         x: mode ? x_in : SCALE,
-                        y: mode ? y_in : '0,
+                        y: mode ? y_in : 'sd0,
                         z: mode ? 0 : z_in,
                         i: 0
                     };
@@ -112,6 +112,7 @@ module cordic_alu #(
                         i: 0
                     }; 
                 end
+                default: ;
             endcase
             status <= busy::BUSY;
         end else if (status == busy::BUSY) begin
@@ -138,3 +139,24 @@ module cordic_alu #(
         end
     end
 endmodule
+
+/*
+
+Number format: Q3.10 so range [-pi, pi] can be included
+- Q3.10 has max range [-4, 3.999]
+
+Registers:
+- x
+- y
+- z
+- q
+
+CPU ISA:
+- ALU
+    - CORDIC; m (1=circular, 0=linear), w (0=rotation, 1=vectoring) in instr
+    - ADD/SUB/SHIFT
+- IMM (load immediate from instruction)
+- MOV
+- READ/WRITE (to/from addr from host; chip stalls)
+- JMP/JZ (if zero)/JNZ (if not zero)/JN (if negative)/JNN (positive or 0)
+*/
