@@ -64,7 +64,7 @@ module cpu #(
         logic signed [WIDTH-1:0] x;
         logic signed [WIDTH-1:0] y;
         logic signed [WIDTH-1:0] z;
-        // Address register
+        // Scratch register
         logic signed [WIDTH-1:0] q;
     } regs_in_t;
     
