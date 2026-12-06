@@ -26,7 +26,7 @@ In this project, the Q format Q4.4 is used.
 
 
 
-module cordic_alu #(
+module alu #(
     parameter CORDIC_N = 'd6,
     parameter M = 3,
     parameter F = 10,
@@ -35,17 +35,28 @@ module cordic_alu #(
 )(
     input logic clk,
     input logic rst, // rst also restarts computation
+    input logic start,
 
-    input logic signed [WIDTH-1:0] x_in,
-    input logic signed [WIDTH-1:0] y_in,
-    input logic signed [WIDTH-1:0] z_in,
-    // coordinate system
-    input logic m, // m = 1: circular, m = 0: linear
-    input logic mode, // 0 = rotation, 1 = vectoring
-    output logic signed [WIDTH-1:0] x_out,
-    output logic signed [WIDTH-1:0] y_out,
-    output logic signed [WIDTH-1:0] z_out,
+    // Cordic is clocked but operations are not
+    input logic [$clog2(4)-1:0] op, // 0 = cordic, 1 = add, 2 = sub, 3 = shift
 
+    // Cordic
+    input logic signed [WIDTH-1:0] cordic_x_in,
+    input logic signed [WIDTH-1:0] cordic_y_in,
+    input logic signed [WIDTH-1:0] cordic_z_in,
+    input logic cordic_m, // m = 1: circular, m = 0: linear
+    input logic cordic_w, // 0 = rotation, 1 = vectoring
+
+    output logic signed [WIDTH-1:0] cordic_x_out,
+    output logic signed [WIDTH-1:0] cordic_y_out,
+    output logic signed [WIDTH-1:0] cordic_z_out,
+
+    // Instr args
+    input logic signed [WIDTH-1:0] op_in1,
+    input logic signed [WIDTH-1:0] op_in2,
+    output logic signed [WIDTH-1:0] op_out,
+
+    // Status
     output busy::status_t status
 );
     localparam SCALE = WIDTH'(int'(1 / 1.646760 * (2**F)));
@@ -60,9 +71,9 @@ module cordic_alu #(
     } cordic_regs_t;
     
     cordic_regs_t cordic_regs;
-    assign x_out = cordic_regs.x;
-    assign y_out = cordic_regs.y;
-    assign z_out = cordic_regs.z;
+    assign cordic_x_out = cordic_regs.x;
+    assign cordic_y_out = cordic_regs.y;
+    assign cordic_z_out = cordic_regs.z;
 
     // LUT: i, 2^(-i), atan(2^(-i))
     // Generated using lut.py with N=6, Q2.10
@@ -80,35 +91,61 @@ module cordic_alu #(
     end
     
     logic d;
-    assign d = mode ? cordic_regs.y[WIDTH-1] : ~cordic_regs.z[WIDTH-1]; // d = 1 when z > 0. 
+    assign d = cordic_w ? cordic_regs.y[WIDTH-1] : ~cordic_regs.z[WIDTH-1]; // d = 1 when z > 0. 
     
     logic signed [WIDTH-1:0] x_sh;
-    assign x_sh = cordic_regs.x >>> cordic_regs.i;
     logic signed [WIDTH-1:0] y_sh;
-    assign y_sh = cordic_regs.y >>> cordic_regs.i;
     logic signed [WIDTH-1:0] step;
-    assign step = m ? $signed(atan_value) : $signed(WIDTH'(1 << F) >> cordic_regs.i);
+    logic signed [WIDTH-1:0] x_add;
+    logic signed [WIDTH-1:0] y_add;
+    logic signed [WIDTH-1:0] z_add;
+
+
+    // Only x shifter is actually wired up to operators
+    assign x_sh = (op == 0 ? cordic_regs.x : op_in1) >>> (op == 0 ? cordic_regs.i : $unsigned(op_in2));
+    assign y_sh = cordic_regs.y >>> cordic_regs.i;
+    assign step = cordic_m ? $signed(atan_value) : $signed(WIDTH'(1 << F) >> cordic_regs.i);
+    
+    assign y_add = op == 0 ? (d ? cordic_regs.x - y_sh : cordic_regs.x + y_sh) : op_in1 + op_in2;
+    // assign y_add = d ? cordic_regs.x - y_sh : cordic_regs.x + y_sh;
+
+    assign x_add = op == 0 ? (~d ? cordic_regs.y - x_sh : cordic_regs.y + x_sh) : op_in1 - op_in2;
+    assign z_add = d ? cordic_regs.z - step : cordic_regs.z + step;
+
+    always_comb begin
+        case (op)
+            0: op_out = '0;
+            // Add
+            1: op_out = y_add;
+            // Sub
+            2: op_out = x_add;
+            // Shift right
+            3: op_out = x_sh;
+        endcase
+    end
 
     always_ff @(posedge clk) begin
         if (rst) begin
+            status <= busy::IDLE;
+        end else if (status == busy::IDLE && start) begin // only start if not running (reset before)
             // TODO: Should rst drive both reset and start?
-            case (m)
+            case (cordic_m)
                 1: begin // circular
                 // TODO: are these options correct here
                 // m = 0: linear, m = 1: vectoring
                     cordic_regs <= '{
-                        x: mode ? x_in : SCALE,
-                        y: mode ? y_in : 'sd0,
-                        z: mode ? 0 : z_in,
+                        x: cordic_w ? cordic_x_in : SCALE,
+                        y: cordic_w ? cordic_y_in : 'sd0,
+                        z: cordic_w ? 0 : cordic_z_in,
                         i: 0
                     };
                 end
                 0: begin // linear
                 // TODO: Do I need gain compensation
-                   cordic_regs <= '{
-                        x: x_in,
-                        y: y_in,
-                        z: z_in,
+                cordic_regs <= '{
+                        x: cordic_x_in,
+                        y: cordic_y_in,
+                        z: cordic_z_in,
                         i: 0
                     }; 
                 end
@@ -125,12 +162,12 @@ module cordic_alu #(
                 0 0 0
             use xor gate
             */
-            cordic_regs.x <= m ? (d ? cordic_regs.x - y_sh : cordic_regs.x + y_sh) : cordic_regs.x;
+            cordic_regs.x <= cordic_m ? y_add : cordic_regs.x;
             // x = x - d * (y >> i)
             // y = y + d * (x >> i)
-            cordic_regs.y <= ~d ? cordic_regs.y - x_sh : cordic_regs.y + x_sh;
+            cordic_regs.y <= x_add;
             // z = z - d * lut[i];
-            cordic_regs.z <= d ? cordic_regs.z - step : cordic_regs.z + step;
+            cordic_regs.z <= z_add;
 
             cordic_regs.i <= cordic_regs.i + 1;
             if (cordic_regs.i + 1 == CORDIC_N) begin
@@ -154,7 +191,7 @@ Registers:
 CPU ISA:
 - ALU
     - CORDIC; m (1=circular, 0=linear), w (0=rotation, 1=vectoring) in instr
-    - ADD/SUB/SHIFT
+    - ADD (a, b)/SUB (a,b)/SHIFT (a,b)
 - IMM (load immediate from instruction)
 - MOV
 - READ/WRITE (to/from addr from host; chip stalls)
