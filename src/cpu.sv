@@ -388,6 +388,7 @@ module cpu #(
             ctrl.state <= IDLE;
             ctrl.imm_pending <= 0;
             regs.pc <= 0;
+            regs.ext <= '0;
         end else begin
             ctrl <= ctrl_next;
             regs <= regs_next;
