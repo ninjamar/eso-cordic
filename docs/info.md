@@ -1,20 +1,13 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
 ## How it works
 
-Explain how your project works
+ESO-CORDIC is a small, esoteric CPU designed to fit within a single Tiny Tapeout tile. It uses a CORDIC unit as its sole arithmetic engine: addition, subtraction, shifting and register moves are all performed by configuring the CORDIC inputs. Numbers are stored in Q3.10 signed fixed-point format, which covers the range [-π, π].
+
+The CPU has four registers (x, y, z, q) and supports CORDIC, arithmetic, immediate load, move, memory read/write and conditional jump instructions. Program code and data reside in external SPI RAM, accessed one 16-bit cell at a time.
 
 ## How to test
 
-Explain how to use your project
+Load a program into the SPI RAM, select the operating mode with `ui_in[2:0]` while reset is held, and then release reset. The program counter and CPU state are shown on `uo_out` for debugging.
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+An SPI RAM is required, either the Tiny Tapeout QSPI Pmod or an emulated SPI RAM (spi-ram-emu) running on the board's RP2350.
