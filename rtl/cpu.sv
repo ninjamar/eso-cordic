@@ -44,17 +44,33 @@ CPU ISA:
 - JMP/JZ (if zero)/JNZ (if not zero)/JN (if negative)/JNN (positive or 0)
 
 As many operations as possible run via some sort of CORDIC inputs
+
+Memory (via io.sv) is an array of 16-bit cells, addressed by cell index:
+- code: cell pc                     (256 cells: 8-bit pc / br target)
+- data: cell DATA_MEM_OFFSET + q    (q's raw bits as an index)
+- RD/WR move one cell; registers use the low WIDTH bits, WR sign-extends.
+The CPU stalls in FETCH / EXECUTE until io pulses mem_done.
 */
 
 
 
 module cpu #(
+    parameter int CELL_WIDTH = 16,       // bits per memory cell
+    parameter int CELL_ADDR_WIDTH = 15,  // width of a cell index (mem.addr)
+    parameter int DATA_MEM_OFFSET = 256, // first data cell
     parameter M = 3,
     parameter F = 10,
     localparam WIDTH = M + F
 )(
     input logic clk,
-    input logic rst // rst also restarts computation
+    input logic rst, // rst also restarts computation
+
+    // Memory interface to io.sv (see io_if in io.sv)
+    io_if.cpu mem,
+
+    // Debug
+    output logic [2:0]  dbg_state,
+    output logic [7:0]  dbg_pc
 );
     
     localparam SCALE = WIDTH'(int'(1 / 1.646760 * (2**F)));
@@ -79,7 +95,6 @@ module cpu #(
     typedef enum logic [2:0] {IDLE, FETCH, DECODE, EXECUTE} state_t;
     typedef struct packed {
         state_t state;
-        logic stall;
         logic imm_pending;
         logic [1:0] imm_dst;
     } ctrl_t;
@@ -171,7 +186,21 @@ module cpu #(
     // Instructions
     logic signed [WIDTH-1:0] mov_src;
     logic signed [WIDTH-1:0] br_val;
+    logic signed [WIDTH-1:0] wr_val;
+    logic [15:0] instr_next;
 
+    // Memory addresses (see header)
+    logic [CELL_ADDR_WIDTH-1:0] code_addr;
+    logic [CELL_ADDR_WIDTH-1:0] data_addr;
+
+    always_comb begin
+        code_addr = CELL_ADDR_WIDTH'(regs.pc);
+        data_addr = CELL_ADDR_WIDTH'(DATA_MEM_OFFSET + $unsigned(regs.ext.q));
+        mem.wdata = {{(CELL_WIDTH-WIDTH){wr_val[WIDTH-1]}}, wr_val};
+        dbg_state = ctrl.state;
+        dbg_pc    = regs.pc;
+    end
+    
     // Cordic
     logic [WIDTH-1:0] atan_value;
     logic d;
@@ -183,6 +212,11 @@ module cpu #(
     always_comb begin
         regs_next = regs;
         ctrl_next = ctrl;
+        instr_next = instr.raw;
+
+        mem.req   = 1'b0;
+        mem.we    = 1'b0;
+        mem.addr  = code_addr;
 
         // LUT: i, 2^(-i), atan(2^(-i))
         // Generated using lut.py with N=6, Q2.10
@@ -216,12 +250,25 @@ module cpu #(
             2: br_val = regs.ext.z;
             3: br_val = regs.ext.q;
         endcase
+        // Wr
+        case (instr.wr.src)
+            0: wr_val = regs.ext.x;
+            1: wr_val = regs.ext.y;
+            2: wr_val = regs.ext.z;
+            3: wr_val = regs.ext.q;
+        endcase
 
         case (ctrl.state)
             IDLE: ctrl_next.state = FETCH;
             FETCH: begin
-               // TODO: Read memory from SPI
-               // Read from mem to instr (2x 8 bit read)
+                // Read the word at pc (an instruction, or an IMM constant)
+                mem.req  = 1'b1;
+                mem.addr = code_addr;
+                if (mem.done) begin
+                    instr_next = mem.rdata[15:0];
+                    // The IMM constant is written back in EXECUTE
+                    ctrl_next.state = ctrl.imm_pending ? EXECUTE : DECODE;
+                end
             end
             DECODE: begin
                 regs_next.pc = regs.pc + 1;
@@ -307,12 +354,30 @@ module cpu #(
                             end
                         end
                         OP_RD: begin
-                            // RD
+                            // RD: dst <- mem[q]. instr is untouched (data
+                            // arrives in mem.rdata), so instr.rd.dst stays valid.
+                            mem.req  = 1'b1;
+                            mem.addr = data_addr;
+                            if (mem.done) begin
+                                case (instr.rd.dst)
+                                    0: regs_next.ext.x = $signed(mem.rdata[WIDTH-1:0]);
+                                    1: regs_next.ext.y = $signed(mem.rdata[WIDTH-1:0]);
+                                    2: regs_next.ext.z = $signed(mem.rdata[WIDTH-1:0]);
+                                    3: regs_next.ext.q = $signed(mem.rdata[WIDTH-1:0]);
+                                endcase
+                            end else begin
+                                ctrl_next.state = EXECUTE; // stall
+                            end
                         end
                         OP_WR: begin
-                            // WR
+                            // WR: mem[q] <- src (mem.wdata = sign-extended wr_val)
+                            mem.req  = 1'b1;
+                            mem.we   = 1'b1;
+                            mem.addr = data_addr;
+                            if (!mem.done) ctrl_next.state = EXECUTE; // stall
                         end
-                    endcase 
+                        default: ;
+                    endcase
                 end
             end
         endcase
@@ -320,12 +385,12 @@ module cpu #(
     always_ff @(posedge clk) begin
         if (rst) begin
             ctrl.state <= IDLE;
-            ctrl.stall <= 0;
             ctrl.imm_pending <= 0;
             regs.pc <= 0;
-        end else if (!ctrl.stall) begin
+        end else begin
             ctrl <= ctrl_next;
             regs <= regs_next;
+            instr.raw <= instr_next;
         end
     end
 endmodule
