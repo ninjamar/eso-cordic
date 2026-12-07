@@ -4,6 +4,9 @@ mod fpga
 # SystemVerilog sources; the GDS flow reads them natively (USE_SLANG)
 src := "src/top.sv src/cpu.sv src/io.sv"
 
+default:
+    @just --list
+
 # Lint like LibreLane's Verilator step (latches are errors)
 lint:
     verilator --lint-only -Wall -Wno-fatal -Werror-LATCH -Werror-MULTIDRIVEN --top-module tt_um_eso_cordic {{src}}
