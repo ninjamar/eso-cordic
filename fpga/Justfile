@@ -1,0 +1,59 @@
+default:
+    @just --list
+
+# Lint sources. --linter=vivado|verilator (default: vivado)
+[arg("linter", long="linter")]
+lint linter="vivado":
+    make lint LINTER={{linter}}
+alias l := lint
+
+# Format the board wrapper (top.sv) with verible-verilog-format.
+format:
+    make format
+alias fmt := format
+
+# Synthesize. --fast, --threads=<n> (default: nproc)
+[arg("fast", long="fast", value="1")]
+[arg("threads", long="threads")]
+synth fast="0" threads=`nproc`:
+    make synth FAST={{fast}} THREADS={{threads}}
+
+# Place and route. --fast, --threads=<n> (default: nproc), --incremental
+[arg("fast", long="fast", value="1")]
+[arg("threads", long="threads")]
+[arg("incremental", long="incremental", value="1")]
+impl fast="0" threads=`nproc` incremental="0":
+    make impl FAST={{fast}} THREADS={{threads}} INCREMENTAL={{incremental}}
+
+# Generate bitstream. --fast, --threads=<n> (default: nproc)
+[arg("fast", long="fast", value="1")]
+[arg("threads", long="threads")]
+bitstream fast="0" threads=`nproc`:
+    make bitstream FAST={{fast}} THREADS={{threads}}
+alias bit := bitstream
+
+# Program the board. --mode=jtag|flash (default: jtag)
+[arg("mode", long="mode")]
+program mode="jtag":
+    make program MODE={{mode}}
+alias flash := program
+
+# Run the full flow (synth -> impl -> bitstream). --fast, --threads=<n> (default: nproc), --incremental
+[arg("fast", long="fast", value="1")]
+[arg("threads", long="threads")]
+[arg("incremental", long="incremental", value="1")]
+all fast="0" threads=`nproc` incremental="0":
+    make all FAST={{fast}} THREADS={{threads}} INCREMENTAL={{incremental}}
+
+# Simulate the board wrapper (UART host port + internal RAM + core) with cocotb/Verilator.
+sim:
+    make -C sim
+
+# TCP <-> UART bridge for test/board.py; run where the board's USB is attached.
+bridge port="4000":
+    python3 scripts/uart_bridge.py --port {{port}}
+
+# Remove build output.
+clean:
+    make clean
+    rm -rf sim/sim_build sim/results.xml sim/__pycache__

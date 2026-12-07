@@ -24,3 +24,13 @@ test/gate_level_netlist.v
 
 # FPGA build output
 fpga/build/
+fpga/sim/sim_build/
+fpga/sim/results.xml
+fpga/sim/__pycache__/
+fpga/.Xil/
+fpga/clockInfo.txt
+fpga/*.jou
+fpga/*.log
+fpga/*.str
+fpga/hs_err_pid*.log
+tt

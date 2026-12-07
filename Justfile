@@ -12,6 +12,10 @@ lint:
 test:
     cd test && make
 
+# Run the top-level tests on the Basys3 (needs `just fpga all flash` and `just fpga bridge`)
+test-board *args:
+    uv run pytest test/test_board.py {{args}}
+
 # Generate test/requirements.txt from uv.lock (the GL test action pip-installs it)
 setup:
     uv export --frozen --no-dev --no-emit-project --no-hashes --no-header -o test/requirements.txt
