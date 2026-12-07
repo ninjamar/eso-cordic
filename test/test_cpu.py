@@ -1,6 +1,6 @@
 """cpu on its own (cpu_dut): the test plays the memory on the io_if side.
 
-Every program also runs on the reference model (eso.Iss); memory must match
+Every program also runs on the reference model (spincore.Iss); memory must match
 it cell for cell. Directed tests additionally check values worked out by hand
 or with floating point, so the reference model is checked too.
 """
@@ -12,7 +12,7 @@ import cocotb
 from cocotb.triggers import ClockCycles, FallingEdge
 
 from common import GL, setup
-from eso import (
+from spincore import (
     DATA_OFFSET, DIR_ADD, DIR_NATURAL, DIR_SUB, DUMP_Q, F, JNZ,
     Q, S_DECODE, S_EXECUTE, S_FETCH, S_IDLE, X, Y, Z, Asm, Iss, code_mem,
     data_cell, dump_and_halt, ival, random_program, sx, to_fix, to_float,

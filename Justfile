@@ -9,11 +9,11 @@ default:
 
 # Lint like LibreLane's Verilator step (latches are errors)
 lint:
-    verilator --lint-only -Wall -Wno-fatal -Werror-LATCH -Werror-MULTIDRIVEN --top-module tt_um_eso_cordic {{src}}
+    verilator --lint-only -Wall -Wno-fatal -Werror-LATCH -Werror-MULTIDRIVEN --top-module tt_um_spincore {{src}}
 
 # Run the cocotb tests (Verilator)
 test:
-    cd test && make
+    cd test && uv run make
 
 # Run the top-level tests on the Basys3 (needs `just fpga all flash` and `just fpga bridge`)
 test-board *args:

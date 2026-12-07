@@ -10,7 +10,7 @@ import math
 import time
 
 from board import Board
-from eso import DIR_NATURAL, X, Y, Z, Asm, Iss, code_mem, data_cell, sx, to_float
+from spincore import DIR_NATURAL, X, Y, Z, Asm, Iss, code_mem, data_cell, sx, to_float
 
 ANGLES = [-1.5 + 0.25 * k for k in range(13)]  # radians
 COS_Q, SIN_Q = 0, 16  # results: cos(a_k) at q = k, sin(a_k) at q = 16 + k

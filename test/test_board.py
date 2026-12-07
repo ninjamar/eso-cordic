@@ -3,7 +3,7 @@
 The board runs fpga/ (the core plus an internal 64 KB SPI RAM and a UART host
 port). Each test loads a program, runs the core in a given mode until it
 fetches its halt address, reads the RAM back and checks it against the
-reference model (eso.Iss), like test_top.run_top.
+reference model (spincore.Iss), like test_top.run_top.
 
     just test-board                     (or: pytest test/test_board.py)
     ESO_BOARD=tcp://host:4000 ...       bridge address (see board.py)
@@ -19,7 +19,7 @@ import random
 import pytest
 
 from board import ADDR24, HS_EN, PMOD, Board, BoardError
-from eso import DATA_OFFSET, WIDTH, Asm, Iss, X, Y, Z, code_mem, data_cell, dump_and_halt, random_program
+from spincore import DATA_OFFSET, WIDTH, Asm, Iss, X, Y, Z, code_mem, data_cell, dump_and_halt, random_program
 from test_top import DEMO_DATA, check_demo, demo_program
 
 # every cell the cpu can reach: code 0..255 and data_cell(q) for any 13-bit q

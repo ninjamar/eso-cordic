@@ -1,6 +1,6 @@
 """io on its own (io_dut): the test drives the cpu side and plays the SPI RAM.
 
-The SPI RAM model (eso.SpiRam) decodes the wire and checks the protocol:
+The SPI RAM model (spincore.SpiRam) decodes the wire and checks the protocol:
 mode 0, command, 16/24-bit address, data, SCK idle at CS edges, and the
 handshake stall.
 """
@@ -11,7 +11,7 @@ import cocotb
 from cocotb.triggers import ClockCycles, FallingEdge
 
 from common import GL, setup
-from eso import CS_GAP, SpiRam, ival
+from spincore import CS_GAP, SpiRam, ival
 
 skip_gl = dict(skip=GL)
 

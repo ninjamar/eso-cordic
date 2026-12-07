@@ -1,5 +1,5 @@
 TOP         := fpga_top
-XDC         := eso_cordic.xdc
+XDC         := spincore.xdc
 
 # Basys3
 PART        := xc7a35tcpg236-1

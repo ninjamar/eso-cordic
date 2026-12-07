@@ -36,9 +36,21 @@ def open_serial(dev, baud):
 def default_dev():
     # Digilent FT2232: interface 0 is JTAG, interface 1 the UART
     devs = sorted(glob.glob("/dev/serial/by-id/usb-Digilent*-if01-port0"))
-    if not devs:
-        raise SystemExit("no Digilent UART found under /dev/serial/by-id (is the board attached?)")
-    return devs[0]
+    if devs:
+        return devs[0]
+    # No udev symlinks (e.g. OrbStack USB passthrough): find it via sysfs instead.
+    for tty in sorted(glob.glob("/sys/class/tty/ttyUSB*")):
+        intf = os.path.realpath(os.path.join(tty, "device", ".."))
+        try:
+            with open(os.path.join(intf, "bInterfaceNumber")) as f:
+                ifnum = f.read().strip()
+            with open(os.path.join(intf, "..", "manufacturer")) as f:
+                mfr = f.read().strip()
+        except OSError:
+            continue
+        if ifnum == "01" and mfr.startswith("Digilent"):
+            return "/dev/" + os.path.basename(tty)
+    raise SystemExit("no Digilent UART found (is the board attached?)")
 
 
 def write_all(fd, data, is_sock):

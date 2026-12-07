@@ -1,5 +1,5 @@
 /*
-ESO-CORDIC CPU
+SpinCore CPU
 
 A small, esoteric cpu with cordic as the main arithmetic unit. Designed to fit
 on 1 TinyTapeout tile (~= 1000 gates), the CPU uses fixed point arithmetic in

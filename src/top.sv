@@ -24,7 +24,10 @@ uio[0..3] = RP2350 GPIO25..28, so sram.h is:
     uio[7:4] unused (inputs)
 
 PMOD = 1, the standard Tiny Tapeout QSPI Pmod (flash + 2x APS6404 PSRAM),
-single-bit SPI to RAM A. Use ADDR24 = 1 with the PSRAM.
+single-bit SPI to RAM A. Use ADDR24 = 1 with the PSRAM, and a project clock
+of 12-15 MHz: an access holds CS_N low for 96 clocks, which must stay under
+the APS6404's 8 us tCEM, and timing closes at ~12.8 MHz (ss, 125 C) / ~17 MHz
+(tt, 25 C).
     uio[0] CS0 flash (out, held high)
     uio[1] SD0 MOSI  (out)
     uio[2] SD1 MISO  (in)
@@ -39,7 +42,7 @@ uo_out[7:5] cpu state, uo_out[4:0] pc[4:0] (debug)
 
 `default_nettype none
 
-module tt_um_eso_cordic (
+module tt_um_spincore (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
     input  wire [7:0] uio_in,   // IOs: Input path

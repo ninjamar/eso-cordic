@@ -1,5 +1,5 @@
 [package]
-name = "eso-cordic"
+name = "spincore"
 version = "0.1.0"
 edition = "2024"
 

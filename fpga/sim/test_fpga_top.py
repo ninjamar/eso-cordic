@@ -9,7 +9,7 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge
 
-from eso import Iss, code_mem, data_cell, dump_and_halt, random_program
+from spincore import Iss, code_mem, data_cell, dump_and_halt, random_program
 from test_top import DEMO_DATA, check_demo, demo_program
 
 DIV = 10  # clocks per UART bit (10 MHz / 1 Mbaud)

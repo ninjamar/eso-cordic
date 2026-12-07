@@ -1,7 +1,7 @@
 /*
-Basys3 wrapper for tt_um_eso_cordic (../src/top.sv).
+Basys3 wrapper for tt_um_spincore (../src/top.sv).
 
-Pins (see eso_cordic.xdc):
+Pins (see spincore.xdc):
     clk        100 MHz oscillator -> MMCM -> core clock (800 MHz / CLK_DIV)
     btnC       reset: rst_n is low while pressed and until the MMCM locks
     ui_in[i]   sw[i] | JB[i]  (JB has pulldowns, so either source works alone)
@@ -102,7 +102,7 @@ module fpga_top #(
     wire [7:0] ui_in, uo_out, uio_in, uio_out, uio_oe;
     assign ui_in = sw | JB | {4'b0, ~ext & hs_ack, host_mode};
 
-    tt_um_eso_cordic u_tt (
+    tt_um_spincore u_tt (
         .ui_in   (ui_in),
         .uo_out  (uo_out),
         .uio_in  (uio_in),

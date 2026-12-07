@@ -12,7 +12,7 @@ import cocotb
 from cocotb.triggers import ClockCycles, FallingEdge, Timer
 
 from common import GL, setup
-from eso import (
+from spincore import (
     DIR_NATURAL, DIR_SUB, JN, JNZ, Q, S_DECODE, S_FETCH, X, Y, Z, Asm, Iss,
     SpiRam, code_mem, data_cell, dump_and_halt, ival, random_program, sx,
     to_float,

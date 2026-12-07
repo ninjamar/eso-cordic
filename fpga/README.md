@@ -1,6 +1,6 @@
-# eso_cordic on Basys3
+# SpinCore on Basys3
 
-Runs the Tiny Tapeout design (`../src`, `tt_um_eso_cordic`) on a Digilent
+Runs the Tiny Tapeout design (`../src`, `tt_um_spincore`) on a Digilent
 Basys3 through the board wrapper `top.sv` (`fpga_top`).
 
 ## Layout
@@ -9,7 +9,7 @@ Basys3 through the board wrapper `top.sv` (`fpga_top`).
 - `spi_ram.sv` — 64 KB SPI RAM slave in block RAM (the core's memory on the board)
 - `host.sv`, `uart.sv` — UART host port: load/read the RAM, run/reset, mode, halt watch
 - `sim/` — cocotb simulation of the whole wrapper through its UART
-- `eso_cordic.xdc` — Basys3 constraints
+- `spincore.xdc` — Basys3 constraints
 - `config.mk` — `TOP`, `PART`, `XDC`, `SRCS`
 - `scripts/` — Vivado batch scripts
 

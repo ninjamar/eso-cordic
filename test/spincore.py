@@ -1,4 +1,4 @@
-"""Shared test support for eso-cordic: assembler, reference model, SPI RAM model.
+"""Shared test support for SpinCore: assembler, reference model, SPI RAM model.
 
 Memory is CELL_WIDTH = 16-bit cells. Code is cells 0..255 (pc), data is cell
 DATA_OFFSET + q. On the SPI wire a cell is 2 bytes at byte address 2 * cell,
