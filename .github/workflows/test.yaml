@@ -13,23 +13,19 @@ jobs:
       - name: Install Verilator
         uses: YosysHQ/setup-oss-cad-suite@v3
 
-      # Set Python up and install cocotb
-      - name: Setup python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.11'
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
 
       - name: Install Python packages
-        shell: bash
-        run: pip install -r test/requirements.txt
+        run: uv sync --frozen
 
       - name: Run tests
         run: |
           cd test
-          make clean
-          make
+          uv run make clean
+          uv run make
           # make will return success even if the tests fail, so check results.xml for failed tests
-          python -m cocotb_tools.check_results results.xml
+          uv run python -m cocotb_tools.check_results results.xml
 
       - name: Test Summary
         uses: test-summary/action@v2.4

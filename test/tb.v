@@ -1,8 +1,9 @@
 `default_nettype none
 `timescale 1ns / 1ps
 
-/* This testbench just instantiates the module and makes some convenient wires
-   that can be driven / tested by the cocotb test.py.
+/* Testbench: the Tiny Tapeout top level (user_project), plus, in RTL
+   simulation only, cpu and io on their own (cpu_dut, io_dut) for unit tests.
+   All three share clk; each has its own reset.
 */
 module tb ();
 
@@ -27,8 +28,7 @@ module tb ();
   wire VGND = 1'b0;
 `endif
 
-  // Replace tt_um_example with your module name:
-  tt_um_example user_project (
+  tt_um_eso_cordic user_project (
 
       // Include power ports for the Gate Level test:
 `ifdef GL_TEST
@@ -45,5 +45,43 @@ module tb ();
       .clk    (clk),      // clock
       .rst_n  (rst_n)     // not reset
   );
+
+`ifndef GL_TEST
+  // cpu alone; the test drives the memory side
+  reg         cpu_rst;
+  wire        cpu_req, cpu_we;
+  wire [14:0] cpu_addr;
+  wire [15:0] cpu_wdata;
+  reg  [15:0] cpu_rdata;
+  reg         cpu_done;
+  wire [2:0]  cpu_dbg_state;
+  wire [7:0]  cpu_dbg_pc;
+
+  cpu_wrap cpu_dut (
+      .clk(clk), .rst(cpu_rst),
+      .req(cpu_req), .we(cpu_we), .addr(cpu_addr), .wdata(cpu_wdata),
+      .rdata(cpu_rdata), .done(cpu_done),
+      .dbg_state(cpu_dbg_state), .dbg_pc(cpu_dbg_pc)
+  );
+
+  // io alone; the test drives the cpu side and plays the SPI RAM
+  reg         io_rst;
+  reg         io_req, io_we;
+  reg  [14:0] io_addr;
+  reg  [15:0] io_wdata;
+  wire [15:0] io_rdata;
+  wire        io_done;
+  reg         io_addr24, io_hs_en, io_hs_ack;
+  wire        io_cs_n, io_sck, io_mosi;
+  reg         io_miso;
+
+  io_wrap io_dut (
+      .clk(clk), .rst(io_rst),
+      .req(io_req), .we(io_we), .addr(io_addr), .wdata(io_wdata),
+      .rdata(io_rdata), .done(io_done),
+      .addr24(io_addr24), .hs_en(io_hs_en), .hs_ack(io_hs_ack),
+      .spi_cs_n(io_cs_n), .spi_sck(io_sck), .spi_mosi(io_mosi), .spi_miso(io_miso)
+  );
+`endif
 
 endmodule

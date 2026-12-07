@@ -34,6 +34,20 @@ jobs:
         with:
           submodules: recursive
 
+      # The GL test action pip-installs test/requirements.txt; generate it from uv.lock
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Install just
+        uses: extractions/setup-just@v3
+
+      - name: Generate requirements.txt
+        run: just setup
+
+      # test/Makefile defaults to Verilator, which `make clean` needs
+      - name: Install Verilator
+        uses: YosysHQ/setup-oss-cad-suite@v3
+
       - name: GL test
         uses: TinyTapeout/tt-gds-action/gl_test@ttgf26c
 
