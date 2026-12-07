@@ -12,6 +12,8 @@ jobs:
       # Verilator from OSS CAD Suite: cocotb 2.x needs Verilator >= 5.036 (Ubuntu 24.04 ships 5.020)
       - name: Install Verilator
         uses: YosysHQ/setup-oss-cad-suite@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install uv
         uses: astral-sh/setup-uv@v7

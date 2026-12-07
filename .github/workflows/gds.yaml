@@ -44,10 +44,6 @@ jobs:
       - name: Generate requirements.txt
         run: just setup
 
-      # test/Makefile defaults to Verilator, which `make clean` needs
-      - name: Install Verilator
-        uses: YosysHQ/setup-oss-cad-suite@v3
-
       - name: GL test
         uses: TinyTapeout/tt-gds-action/gl_test@ttgf26c
 

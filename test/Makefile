@@ -14,7 +14,9 @@ PROJECT_SOURCES = top.sv cpu.sv io.sv
 ifneq ($(GATES),yes)
 
 # RTL simulation: Verilator reads the SystemVerilog sources directly.
-SIM ?= verilator
+# Fall back to Icarus where Verilator isn't installed (the GL test action runs
+# `make clean` without GATES=yes, and only ships Icarus).
+SIM ?= $(if $(shell which verilator 2>/dev/null),verilator,icarus)
 SIM_BUILD				= sim_build/rtl
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 
