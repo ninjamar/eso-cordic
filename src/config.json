@@ -27,6 +27,9 @@
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
 
+  "//": "USE_SLANG - Read the SystemVerilog sources (interfaces, casts) with the slang Yosys frontend.",
+  "USE_SLANG": true,
+
   "//": "If you need a custom clock configuration, read the following documentation first:",
   "//": "https://tinytapeout.com/faq/#how-can-i-map-an-additional-external-clock-to-one-of-the-gpios",
   "CLOCK_PORT": "clk",

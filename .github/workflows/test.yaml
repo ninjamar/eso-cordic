@@ -9,9 +9,9 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install iverilog
-        shell: bash
-        run: sudo apt-get update && sudo apt-get install -y iverilog
+      # Verilator from OSS CAD Suite: cocotb 2.x needs Verilator >= 5.036 (Ubuntu 24.04 ships 5.020)
+      - name: Install Verilator
+        uses: YosysHQ/setup-oss-cad-suite@v3
 
       # Set Python up and install cocotb
       - name: Setup python
