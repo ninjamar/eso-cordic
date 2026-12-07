@@ -1,3 +1,6 @@
+# FPGA (Basys3) flow: just fpga <recipe> ...
+mod fpga
+
 # SystemVerilog sources; the GDS flow reads them natively (USE_SLANG)
 src := "src/top.sv src/cpu.sv src/io.sv"
 
