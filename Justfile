@@ -19,6 +19,17 @@ test:
 test-board *args:
     uv run pytest test/test_board.py {{args}}
 
+# Remove build/sim output (keeps tt/, dependencies/, runs/ and .venv/)
+clean:
+    rm -rf obj_dir target test/sim_build test/results.xml
+    find . \( -path ./.git -o -path ./.venv -o -path ./tt -o -path ./dependencies -o -path ./runs \) -prune \
+        -o \( -name __pycache__ -o -name '*.vcd' -o -name '*.fst' -o -name '*.fst.hier' \) -print -exec rm -rf {} +
+    just fpga clean
+
+# clean, plus the tool checkouts and hardening runs (tt/, dependencies/, runs/)
+clean-all: clean
+    rm -rf tt dependencies runs
+
 # Generate test/requirements.txt from uv.lock (the GL test action pip-installs it)
 setup:
     uv export --frozen --no-dev --no-emit-project --no-hashes --no-header -o test/requirements.txt

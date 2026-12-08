@@ -1,9 +1,11 @@
-/target
 # Build output
 .build/
 /target
 /dependencies
 *.f
+
+# Python
+__pycache__/
 
 # Verilator
 obj_dir/
@@ -17,7 +19,6 @@ tt_submission
 src/user_config.json
 src/config_merged.json
 test/sim_build
-test/__pycache__/
 test/results.xml
 test/requirements.txt
 test/gate_level_netlist.v
@@ -26,7 +27,6 @@ test/gate_level_netlist.v
 fpga/build/
 fpga/sim/sim_build/
 fpga/sim/results.xml
-fpga/sim/__pycache__/
 fpga/.Xil/
 fpga/clockInfo.txt
 fpga/*.jou
