@@ -3,9 +3,9 @@ on-board SPI RAM, run the core, read results back.
 
 Connects over TCP to fpga/scripts/uart_bridge.py (which runs where the board's
 USB is attached, e.g. the OrbStack `vivado` machine), or straight to a serial
-port. Pick with ESO_BOARD:
-    ESO_BOARD=tcp://vivado.orb.local:4000     (default)
-    ESO_BOARD=serial:///dev/ttyUSB1           (needs pyserial)
+port. Pick with SPINCORE_BOARD:
+    SPINCORE_BOARD=tcp://vivado.orb.local:4000     (default)
+    SPINCORE_BOARD=serial:///dev/ttyUSB1           (needs pyserial)
 """
 
 import os
@@ -105,14 +105,14 @@ class _Serial:
 
 class Board:
     def __init__(self, url=None, timeout=2.0):
-        url = url or os.environ.get("ESO_BOARD", DEFAULT_URL)
+        url = url or os.environ.get("SPINCORE_BOARD", DEFAULT_URL)
         u = urlparse(url)
         if u.scheme == "tcp":
             self.io = _Tcp(u.hostname, u.port or 4000, timeout)
         elif u.scheme == "serial":
             self.io = _Serial(u.path, timeout)
         else:
-            raise ValueError(f"bad ESO_BOARD url {url!r}")
+            raise ValueError(f"bad SPINCORE_BOARD url {url!r}")
         self.sync()
 
     def close(self):
@@ -143,7 +143,7 @@ class Board:
         for _ in range(3):
             self.io.flush_input()
             self.io.write(b"I")
-            if self.io.read(4) == b"ESO1":
+            if self.io.read(4) == b"SPC1":
                 return
             time.sleep(0.3)
             self.io.flush_input()

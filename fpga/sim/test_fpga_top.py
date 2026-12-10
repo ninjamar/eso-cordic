@@ -81,7 +81,7 @@ async def start(dut):
     u = Uart(dut)
     await ClockCycles(dut.clk, 10)
     await u.send(b"I")
-    assert await u.recv(4) == b"ESO1"
+    assert await u.recv(4) == b"SPC1"
     return u
 
 

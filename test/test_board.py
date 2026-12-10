@@ -5,9 +5,9 @@ port). Each test loads a program, runs the core in a given mode until it
 fetches its halt address, reads the RAM back and checks it against the
 reference model (spincore.Iss), like test_top.run_top.
 
-    just test-board                     (or: pytest test/test_board.py)
-    ESO_BOARD=tcp://host:4000 ...       bridge address (see board.py)
-    ESO_BOARD_N=500 ...                 number of random programs
+    just test-board                          (or: pytest test/test_board.py)
+    SPINCORE_BOARD=tcp://host:4000 ...       bridge address (see board.py)
+    SPINCORE_BOARD_N=500 ...                 number of random programs
 
 Needs the bitstream loaded (just fpga all flash) and fpga/scripts/uart_bridge.py
 running next to the board; skips otherwise.
@@ -24,7 +24,7 @@ from test_top import DEMO_DATA, check_demo, demo_program
 
 # every cell the cpu can reach: code 0..255 and data_cell(q) for any 13-bit q
 CELLS = DATA_OFFSET + (1 << WIDTH)
-N_RANDOM = int(os.environ.get("ESO_BOARD_N", "50"))
+N_RANDOM = int(os.environ.get("SPINCORE_BOARD_N", "50"))
 
 
 @pytest.fixture(scope="module")

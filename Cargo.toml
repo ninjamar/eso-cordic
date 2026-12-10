@@ -4,3 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+
+# Float CORDIC prototype (src/ holds the RTL, so point Cargo elsewhere)
+[[bin]]
+name = "cordic_proto"
+path = "scripts/cordic_proto.rs"

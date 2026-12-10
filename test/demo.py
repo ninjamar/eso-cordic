@@ -3,7 +3,7 @@
 Assembles a small program, sends the bytecode to the board's SPI RAM, runs
 the core until it halts, reads the results back and plots them.
 
-    uv run python test/demo.py            (bridge: ESO_BOARD, see board.py)
+    uv run python test/demo.py            (bridge: SPINCORE_BOARD, see board.py)
 """
 
 import math

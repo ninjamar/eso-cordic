@@ -28,7 +28,7 @@ if __name__ == "__main__":
     // Generated using lut.py with N={N}, {sys.argv[2]}
     logic [WIDTH-1:0] atan_value;
     always_comb begin
-        case (cordic_regs.i)
+        case (i)
 {rows}
             default: atan_value = '0;
         endcase

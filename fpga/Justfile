@@ -47,7 +47,7 @@ all fast="0" threads=`nproc` incremental="0":
 
 # Simulate the board wrapper (UART host port + internal RAM + core) with cocotb/Verilator.
 sim:
-    make -C sim
+    uv run make -C sim
 
 # TCP <-> UART bridge for test/board.py; run where the board's USB is attached.
 bridge port="4000":

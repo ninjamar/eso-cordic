@@ -45,8 +45,8 @@ attached (here the OrbStack `vivado` machine, `/dev/ttyUSB1`).
     just fpga bridge           # leave running: tcp :4000 <-> /dev/ttyUSB1
 
     # on the Mac, repo root
-    just test-board            # ESO_BOARD=tcp://vivado.orb.local:4000 by default
-    ESO_BOARD_N=500 just test-board -x -q
+    just test-board            # SPINCORE_BOARD=tcp://vivado.orb.local:4000 by default
+    SPINCORE_BOARD_N=500 just test-board -x -q
 
 ## Usage
 

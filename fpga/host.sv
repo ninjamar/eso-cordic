@@ -17,7 +17,7 @@ Protocol (8N1, big-endian). Every command but R/S/I answers 'K' when done.
                         flags  = {1'b0, ext, mode[2:0], hs_ack, halted, run}
                         cycles = core clocks out of reset since run was set
                         txns   = SPI transactions since run was set
-    'I'                 identify: answers "ESO1"
+    'I'                 identify: answers "SPC1"
 
 A command left half-sent for TIMEOUT clocks is dropped, so a client can
 resynchronise by waiting and sending 'I'.
@@ -139,7 +139,7 @@ module host #(
                         buf_n <= 4'd10;
                         state <= S_SEND;
                     end else if (rx_data == "I") begin
-                        buf_q <= {"ESO1", 48'b0};
+                        buf_q <= {"SPC1", 48'b0};
                         buf_n <= 4'd4;
                         state <= S_SEND;
                     end
