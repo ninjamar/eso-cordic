@@ -219,14 +219,14 @@ module cpu #(
         mem.addr  = code_addr;
 
         // LUT: i, 2^(-i), atan(2^(-i))
-        // Generated using lut.py with N=6, Q2.10
+        // Generated using lut.py with N=6, Q3.10
         case (regs.i)
-            'd0: atan_value = 12'd804;
-            'd1: atan_value = 12'd475;
-            'd2: atan_value = 12'd251;
-            'd3: atan_value = 12'd127;
-            'd4: atan_value = 12'd64;
-            'd5: atan_value = 12'd32;
+            'd0: atan_value = 13'd804;
+            'd1: atan_value = 13'd475;
+            'd2: atan_value = 13'd251;
+            'd3: atan_value = 13'd127;
+            'd4: atan_value = 13'd64;
+            'd5: atan_value = 13'd32;
             default: atan_value = '0;
         endcase
 
