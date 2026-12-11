@@ -21,14 +21,15 @@ test-board *args:
 
 # Remove build/sim output (keeps tt/, dependencies/, runs/ and .venv/)
 clean:
-    rm -rf obj_dir target test/sim_build test/results.xml
+    rm -rf obj_dir target .build .pytest_cache .ruff_cache test/sim_build test/results.xml test/requirements.txt test/gate_level_netlist.v
+    rm -f src/user_config.json src/config_merged.json
     find . \( -path ./.git -o -path ./.venv -o -path ./tt -o -path ./dependencies -o -path ./runs \) -prune \
-        -o \( -name __pycache__ -o -name '*.vcd' -o -name '*.fst' -o -name '*.fst.hier' \) -print -exec rm -rf {} +
+        -o \( -name __pycache__ -o -name '*.vcd' -o -name '*.fst' -o -name '*.fst.hier' -o -name '*.f' \) -print -exec rm -rf {} +
     just fpga clean
 
-# clean, plus the tool checkouts and hardening runs (tt/, dependencies/, runs/)
+# clean, plus the tool checkouts, hardening runs and submission (tt/, dependencies/, runs/, tt_submission/)
 clean-all: clean
-    rm -rf tt dependencies runs
+    rm -rf tt dependencies runs tt_submission
 
 # Generate test/requirements.txt from uv.lock (the GL test action pip-installs it)
 setup:

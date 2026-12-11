@@ -1,3 +1,9 @@
+/*
+Cordic prototype:
+    Compile with $ rustc scripts/cordic_proto.rs -o target/cordic_proto
+    Run with $ ./target/cordic_proto
+*/
+
 use std::f32::consts::PI;
 
 fn cordic(angle: f32, n: u32) -> (f32, f32) {

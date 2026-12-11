@@ -14,8 +14,8 @@ obj_dir/
 *.vcd
 *.fst
 *.fst.hier
-runs
-tt_submission
+/runs/
+/tt_submission/
 src/user_config.json
 src/config_merged.json
 test/sim_build
@@ -33,4 +33,4 @@ fpga/*.jou
 fpga/*.log
 fpga/*.str
 fpga/hs_err_pid*.log
-tt
+/tt/
